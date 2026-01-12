@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>👮 Admin Panel</h1>
+  <div style="margin-top: 10px;">
+    <button onclick="showPending()" style="padding: 10px 20px; cursor: pointer; background: #007bff; color: white; border: none; border-radius: 5px; margin-right: 10px;">Pending Notes</button>
+    <button onclick="showApproved()" style="padding: 10px 20px; cursor: pointer; background: #28a745; color: white; border: none; border-radius: 5px; margin-right: 10px;">Approved Notes</button>
+    <button onclick="logout()" style="padding: 10px 20px; cursor: pointer; background: #dc3545; color: white; border: none; border-radius: 5px;">Logout</button>
+  </div>
+</header>
+
+<div class="container" id="content"></div>
+
+<script>
+let currentView = "pending";
+
+async function loadPending() {
+  try {
+    const res = await fetch("/api/notes/pending");
+    if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+    
+    const data = await res.json();
+    const div = document.getElementById("content");
+    div.innerHTML = "<h2>📋 Pending Notes</h2>";
+
+    if (!Array.isArray(data) || data.length === 0) {
+      div.innerHTML += "<p>No pending notes</p>";
+      return;
+    }
+
+    data.forEach(n => {
+      div.innerHTML += `
+        <div class="card">
+          <b>${n.title}</b><br>
+          ${n.subject} - ${n.unit}<br>
+          Uploaded by ${n.uploadedBy}<br><br>
+          <button onclick="approve('${n._id}')" style="background: #28a745; color: white; padding: 8px 15px; border: none; border-radius: 5px; cursor: pointer; margin-right: 10px;">Approve</button>
+          <button onclick="decline('${n._id}')" style="background: #dc3545; color: white; padding: 8px 15px; border: none; border-radius: 5px; cursor: pointer;">Decline</button>
+        </div>
+      `;
+    });
+  } catch (error) {
+    document.getElementById("content").innerHTML = `<p>Error: ${error.message}</p>`;
+  }
+}
+
+async function loadApproved() {
+  try {
+    const res = await fetch("/api/notes");
+    if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+    
+    const data = await res.json();
+    const div = document.getElementById("content");
+    div.innerHTML = "<h2>✅ Approved Notes</h2>";
+
+    if (!Array.isArray(data) || data.length === 0) {
+      div.innerHTML += "<p>No approved notes</p>";
+      return;
+    }
+
+    data.forEach(n => {
+      div.innerHTML += `
+        <div class="card">
+          <b>${n.title}</b><br>
+          ${n.subject} - ${n.unit}<br>
+          Uploaded by ${n.uploadedBy}<br>
+          <a href="/uploads/${n.filePath}" download style="color: #007bff; text-decoration: none;">📥 Download</a>
+        </div>
+      `;
+    });
+  } catch (error) {
+    document.getElementById("content").innerHTML = `<p>Error: ${error.message}</p>`;
+  }
+}
+
+async function approve(id) {
+  try {
+    await fetch("/api/notes/approve/" + id, { method: "POST" });
+    loadPending();
+  } catch (error) {
+    console.log("Error approving note:", error);
+  }
+}
+
+async function decline(id) {
+  if (confirm("Are you sure you want to decline this note?")) {
+    try {
+      await fetch("/api/notes/decline/" + id, { method: "POST" });
+      loadPending();
+    } catch (error) {
+      console.log("Error declining note:", error);
+    }
+  }
+}
+
+function showPending() {
+  currentView = "pending";
+  loadPending();
+}
+
+function showApproved() {
+  currentView = "approved";
+  loadApproved();
+}
+
+document.addEventListener("DOMContentLoaded", loadPending);
+</script>
+
+<script>
+// Check if user is logged in and is admin
+if (!localStorage.getItem("userId")) {
+  window.location.href = "/login.html";
+}
+
+if (localStorage.getItem("role") !== "admin") {
+  alert("Unauthorized! Only admins can access this page.");
+  window.location.href = "/index.html";
+}
+
+function logout() {
+  localStorage.removeItem("userId");
+  localStorage.removeItem("username");
+  localStorage.removeItem("role");
+  window.location.href = "/login.html";
+}
+</script>
+
+</body>
+</html>

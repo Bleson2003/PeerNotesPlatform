@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Peer Study & Notes Exchange</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>📚 Peer Study & Notes Exchange</h1>
+  <div style="position: absolute; top: 15px; right: 20px;">
+    <span id="userDisplay" style="color: white; margin-right: 15px;"></span>
+    <button onclick="logout()" style="padding: 8px 15px; background: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer;">Logout</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <h3>Upload Notes</h3>
+    <input type="text" id="title" placeholder="Title">
+    <input type="text" id="subject" placeholder="Subject">
+    <input type="text" id="unit" placeholder="Unit">
+    <input type="text" id="name" placeholder="Your Name">
+    <input type="file" id="file">
+    <button onclick="uploadNote()">Upload</button>
+  </div>
+
+  <div class="card">
+    <h3>Available Notes</h3>
+    <div id="notes">No notes available yet</div>
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+<script>
+// Check if user is logged in
+if (!localStorage.getItem("userId")) {
+  window.location.href = "/login.html";
+}
+
+// Display username
+document.getElementById("userDisplay").textContent = "Welcome, " + localStorage.getItem("username") + "!";
+
+function logout() {
+  localStorage.removeItem("userId");
+  localStorage.removeItem("username");
+  localStorage.removeItem("role");
+  window.location.href = "/login.html";
+}
+</script>
+</body>
+</html>
